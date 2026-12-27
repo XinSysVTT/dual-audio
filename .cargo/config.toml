@@ -1,0 +1,6 @@
+[target.x86_64-unknown-linux-gnu]
+linker = "tools/linkers/zig-cc-linux"
+
+[target.x86_64-pc-windows-gnu]
+linker = "tools/linkers/zig-cc-win"
+ar = "tools/linkers/zig-ar"

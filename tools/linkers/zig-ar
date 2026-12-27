@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -n "${ZIG:-}" && -x "${ZIG}" ]]; then
+  exec "${ZIG}" ar "$@"
+elif command -v zig >/dev/null 2>&1; then
+  exec zig ar "$@"
+elif [[ -x "${HOME}/.local/zig/zig" ]]; then
+  exec "${HOME}/.local/zig/zig" ar "$@"
+elif command -v x86_64-w64-mingw32-ar >/dev/null 2>&1; then
+  exec x86_64-w64-mingw32-ar "$@"
+else
+  echo "zig-ar: could not find zig or x86_64-w64-mingw32-ar (set ZIG=/path/to/zig)" >&2
+  exit 127
+fi

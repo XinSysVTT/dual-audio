@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    -Wl,-Bdynamic|-Wl,-Bstatic|-lmsvcrt|-nodefaultlibs|-l:libpthread.a)
+      continue
+      ;;
+    -lsynchronization)
+      args+=("-lapi-ms-win-core-synch-l1-2-0")
+      ;;
+    *)
+      args+=("$arg")
+      ;;
+  esac
+done
+
+if [[ -n "${ZIG:-}" && -x "${ZIG}" ]]; then
+  exec "${ZIG}" cc -target x86_64-windows-gnu "${args[@]}"
+elif command -v zig >/dev/null 2>&1; then
+  exec zig cc -target x86_64-windows-gnu "${args[@]}"
+elif [[ -x "${HOME}/.local/zig/zig" ]]; then
+  exec "${HOME}/.local/zig/zig" cc -target x86_64-windows-gnu "${args[@]}"
+elif command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
+  exec x86_64-w64-mingw32-gcc "$@"
+else
+  echo "zig-cc-win: could not find zig or x86_64-w64-mingw32-gcc (set ZIG=/path/to/zig)" >&2
+  exit 127
+fi

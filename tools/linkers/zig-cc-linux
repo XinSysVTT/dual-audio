@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -n "${ZIG:-}" && -x "${ZIG}" ]]; then
+  exec "${ZIG}" cc "$@"
+elif command -v zig >/dev/null 2>&1; then
+  exec zig cc "$@"
+elif [[ -x "${HOME}/.local/zig/zig" ]]; then
+  exec "${HOME}/.local/zig/zig" cc "$@"
+elif command -v cc >/dev/null 2>&1; then
+  exec cc "$@"
+else
+  echo "zig-cc-linux: could not find zig or cc (set ZIG=/path/to/zig)" >&2
+  exit 127
+fi
